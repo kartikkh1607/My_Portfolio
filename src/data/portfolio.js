@@ -55,6 +55,8 @@ export const projects = [
     id: 'hiremeai',
     name: 'HireMeAI',
     subtitle: 'Recruiter chatbot',
+    summary:
+      'Answers recruiter questions only from my resume and says "not in the resume" instead of inventing. Prompt-injection and XSS defenses, rate limits and 31 pytest tests.',
     live: 'https://hiremeai-kartik.onrender.com',
     liveNote: 'Free hosting: first load can take up to a minute to wake up.',
     code: 'https://github.com/kartikkh1607/HireMeAI',
@@ -89,6 +91,8 @@ export const projects = [
     id: 'mealtime',
     name: 'MealTime',
     subtitle: 'AI recipe and meal-planning Android app',
+    summary:
+      'AI recipe generation and a multi-day meal planner in Kotlin and Jetpack Compose. AI calls go through a Cloudflare Worker authenticated with Firebase ID tokens, so no API keys ship in the APK.',
     live: null,
     code: 'https://github.com/kartikkh1607/MyrecipeApp',
     stack: [
@@ -113,6 +117,8 @@ export const projects = [
     id: 'dsa-tracker',
     name: 'DSA Practice Tracker',
     subtitle: 'Spaced-repetition PWA',
+    summary:
+      'Installable, offline-first PWA with 917 problems across 23 topics and spaced review at 7, 30 and 90 days.',
     live: 'https://personaldsatracker.vercel.app',
     code: 'https://github.com/kartikkh1607/personal_dsa_tracker',
     stack: ['React', 'Vite', 'Tailwind', 'Supabase', 'Vitest', 'Playwright', 'Vercel'],
