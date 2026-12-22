@@ -172,14 +172,19 @@ function Points({ items }) {
 function HireMeAI({ p, className }) {
   const e = p.evidence
   return (
-    <Card p={p} className={className} panelClass="flex flex-col gap-6 p-5 sm:p-7">
+    <Card
+      p={p}
+      className={className}
+      panelClass="flex flex-col gap-6 p-5 sm:p-7 lg:grid lg:grid-cols-[1.1fr_1fr] lg:content-start lg:gap-x-10 lg:p-10"
+    >
       <ProjectHeader p={p} />
-      <RevealItem>
+      <RevealItem className="lg:col-start-1">
         <p>{p.problem}</p>
         <p className="mt-6 text-muted">{p.approach}</p>
       </RevealItem>
 
-      <RevealItem className="grid gap-6 md:grid-cols-[1.3fr_1fr] md:gap-8">
+      {/* Desktop: the evidence fills the right column, the big number on top. */}
+      <RevealItem className="grid gap-6 md:grid-cols-[1.3fr_1fr] md:gap-8 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:grid-cols-1 lg:content-start lg:border-l lg:border-line lg:pl-10">
         <section aria-labelledby={`${p.id}-hardening`}>
           <h4 id={`${p.id}-hardening`} className="text-step-1">{e.title}</h4>
           <ul className="mt-3 grid gap-2">
@@ -193,20 +198,20 @@ function HireMeAI({ p, className }) {
           <p className="mt-4 text-sm text-muted"><span className="font-medium text-ink">Known limitation, not fixed:</span> {e.note}</p>
         </section>
 
-        <p className="flex items-baseline gap-3 md:flex-col md:gap-2 md:border-l md:border-line md:pl-8">
+        <p className="flex items-baseline gap-3 md:flex-col md:gap-2 md:border-l md:border-line md:pl-8 lg:order-first lg:border-l-0 lg:pl-0">
           <span className="num text-step-4 leading-none text-amber md:text-step-5"><CountUp value={e.metric.value} /></span>
           <span className="text-muted">{e.metric.label}</span>
         </p>
       </RevealItem>
 
-      <RevealItem as="details" className="group border-t border-line pt-4">
+      <RevealItem as="details" className="group border-t border-line pt-4 lg:col-start-1">
         <summary className="cursor-pointer font-medium text-link">{p.caseStudy.title}</summary>
         <div className="mt-3 grid gap-2">
           {p.caseStudy.body.map((b) => <p key={b}>{b}</p>)}
         </div>
       </RevealItem>
 
-      <RevealItem className="mt-auto"><Stack items={p.stack} /></RevealItem>
+      <RevealItem className="mt-auto lg:col-start-1 lg:mt-0"><Stack items={p.stack} /></RevealItem>
     </Card>
   )
 }
@@ -304,9 +309,10 @@ function DsaTracker({ p, className }) {
 
 const PANELS = { hiremeai: HireMeAI, mealtime: MealTime, 'dsa-tracker': DsaTracker }
 
-// On desktop the cards alternate sides, leaving room for the 3D background
-// to show the lit cluster beside each one.
-const SIDES = ['lg:w-[66%]', 'lg:ml-auto lg:w-[58%]', 'lg:w-[58%]']
+// On desktop HireMeAI spans the full width like the flagship; the next two
+// cards alternate sides, leaving room for the 3D background to show the lit
+// cluster beside each one.
+const SIDES = ['', 'lg:ml-auto lg:w-[58%]', 'lg:w-[58%]']
 
 export default function Projects() {
   return (
