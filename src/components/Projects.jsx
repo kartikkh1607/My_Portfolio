@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { flagship, projects } from '../data/portfolio.js'
 import { useMagnetic, useTilt } from '../motion/hooks.js'
@@ -33,19 +33,47 @@ function BeforeAfter({ before, after, size }) {
   )
 }
 
+// border-beam's travelling glow, in its own chunk so the entry bundle stays
+// small. It sits on an empty layer over the card's edge (not around the card),
+// so the card itself never remounts when the chunk arrives.
+const BorderBeam = lazy(() => import('border-beam').then((mod) => ({ default: mod.BorderBeam })))
+const PANEL_RADIUS = 20 // .panel border-radius in index.css
+
+function Beam({ active }) {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]">
+      <Suspense fallback={null}>
+        <BorderBeam
+          size="md"
+          colorVariant="ocean"
+          theme="dark"
+          strength={0.7}
+          duration={6}
+          borderRadius={PANEL_RADIUS}
+          active={active}
+          style={{ position: 'absolute', inset: 0 }}
+        >
+          <span className="block h-full w-full rounded-[inherit]" />
+        </BorderBeam>
+      </Suspense>
+    </span>
+  )
+}
+
 // Glass project card: reveals on scroll, tilts toward the cursor.
 // data-scene tells the 3D background which cluster to light up.
-function Card({ p, tilt = 3, className = '', panelClass = '', children }) {
+// `beam` adds the border glow, which only runs while the card is on screen.
+function Card({ p, tilt = 3, beam = false, className = '', panelClass = '', children }) {
   const ref = useTilt(tilt)
+  const [inView, setInView] = useState(false)
 
-  // The animated gradient border repaints every frame; run it only on screen.
   useEffect(() => {
     const el = ref.current
-    if (!panelClass.includes('gradient-border')) return
-    const io = new IntersectionObserver(([e]) => el.classList.toggle('in-view', e.isIntersecting))
+    if (!beam) return
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting))
     io.observe(el)
     return () => io.disconnect()
-  }, [ref, panelClass])
+  }, [ref, beam])
 
   return (
     <div className={`[perspective:1400px] ${className}`}>
@@ -59,6 +87,7 @@ function Card({ p, tilt = 3, className = '', panelClass = '', children }) {
         amount={0.06}
         className={`panel glow-hover ${panelClass}`}
       >
+        {beam && <Beam active={inView} />}
         {children}
       </Reveal>
     </div>
@@ -69,7 +98,7 @@ function Flagship() {
   const p = flagship
   const demo = useMagnetic()
   return (
-    <Card p={p} tilt={1.2} panelClass="gradient-border grid gap-10 p-5 sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:p-10">
+    <Card p={p} tilt={1.2} beam panelClass="grid gap-10 p-5 sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:p-10">
       <div>
         <RevealItem>
           <p className="eyebrow">Flagship project</p>

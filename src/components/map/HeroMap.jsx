@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import data from '../../data/embedding-map.json'
 import { flagship, projects } from '../../data/portfolio.js'
 import { scene, subscribeStatus } from '../../motion/bridge.js'
@@ -6,6 +6,10 @@ import { docBox } from '../../motion/layout.js'
 import { requestTick } from '../../motion/ticker.js'
 import { svgScreen } from './layout.js'
 import MapTooltip, { clampX } from './MapTooltip.jsx'
+
+// thinking-orbs draws on a 2D canvas; it loads in its own small chunk.
+const ThinkingOrb = lazy(() => import('thinking-orbs').then((mod) => ({ default: mod.ThinkingOrb })))
+const ORB_SEARCH_MS = 900
 
 const { points, chips, meta } = data
 // Share of the embeddings' variance the 3 PCA axes keep (21% today).
@@ -66,6 +70,7 @@ export default function HeroMap() {
   const [focused, setFocused] = useState(null)
   const [grabbing, setGrabbing] = useState(false)
   const [canDrag, setCanDrag] = useState(false)
+  const [searching, setSearching] = useState(false)
 
   const chip = chips.find((c) => c.label === active) ?? null
   const order = chip ? chip.top : ALL
@@ -120,7 +125,17 @@ export default function HeroMap() {
   const toggleChip = (label) => {
     setActive((cur) => (cur === label ? null : label))
     setFocused(null)
+    setSearching(active !== label)
   }
+
+  // The orb beside "Ask the map" sweeps (searching) for a moment after a
+  // topic is picked, then shows the lit sentences as linked (connecting).
+  useEffect(() => {
+    if (!searching) return
+    const t = setTimeout(() => setSearching(false), ORB_SEARCH_MS)
+    return () => clearTimeout(t)
+  }, [searching, active])
+  const orbState = searching ? 'searching' : chip ? 'connecting' : 'breathing'
 
   // One tab stop for the whole map; arrow keys walk the sentences
   // (only the highlighted ones while a chip is active).
@@ -218,7 +233,14 @@ export default function HeroMap() {
       </p>
 
       <div role="group" aria-label="Ask the map" className="js-only flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-sm text-muted" aria-hidden="true">Ask the map:</span>
+        <span className="mr-1 inline-flex items-center gap-2 text-sm text-muted" aria-hidden="true">
+          <span className="inline-block h-5 w-5 shrink-0">
+            <Suspense fallback={null}>
+              <ThinkingOrb state={orbState} size={20} theme="dark" aria-hidden="true" />
+            </Suspense>
+          </span>
+          Ask the map:
+        </span>
         {chips.map((c) => (
           <button
             key={c.label}

@@ -171,34 +171,6 @@
     border-color: color-mix(in srgb, var(--violet) 35%, transparent);
   }
 
-  /* Animated gradient border (flagship card). */
-  .gradient-border::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 1.5px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: conic-gradient(
-      from var(--angle),
-      var(--violet),
-      var(--cyan) 25%,
-      rgba(34, 211, 238, 0.15) 40%,
-      rgba(167, 139, 250, 0.15) 60%,
-      var(--violet-deep) 80%,
-      var(--violet)
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    animation: border-spin 6s linear infinite paused;
-  }
-
-  .gradient-border.in-view::before {
-    animation-play-state: running;
-  }
-
   .btn {
     display: inline-flex;
     align-items: center;
@@ -354,16 +326,6 @@
   background: radial-gradient(130% 95% at 50% 40%, transparent 50%, rgba(4, 10, 21, 0.6) 100%);
 }
 
-@property --angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes border-spin {
-  to { --angle: 360deg; }
-}
-
 @keyframes caret {
   50% { opacity: 0; }
 }
@@ -389,7 +351,7 @@ html:not(.js) [data-reveal] {
     transform: none !important;
   }
 
-  .rise, .rise-fade, .gradient-border::before, .caret {
+  .rise, .rise-fade, .caret {
     animation: none;
   }
 
