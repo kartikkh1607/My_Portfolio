@@ -13,24 +13,28 @@ export const EASE = [0.22, 1, 0.36, 1]
 
 export const group = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.06 } },
 }
 
 export const item = {
-  hidden: { opacity: 0, y: 28 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE } },
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
 }
 
 export const card = {
-  hidden: { opacity: 0, y: 56 },
+  hidden: { opacity: 0, y: 24 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.9, ease: EASE, staggerChildren: 0.08, delayChildren: 0.2 },
+    transition: { duration: 0.55, ease: EASE, staggerChildren: 0.05, delayChildren: 0.05 },
   },
 }
 
-export const Reveal = forwardRef(function Reveal({ as = 'div', amount = 0.12, variants = group, children, ...rest }, ref) {
+// Reveals start a little before a block enters the screen (REVEAL_MARGIN),
+// so scrolling never lands on an empty viewport while a card fades in.
+const REVEAL_MARGIN = '0px 0px 15% 0px'
+
+export const Reveal = forwardRef(function Reveal({ as = 'div', amount = 0, variants = group, children, ...rest }, ref) {
   const Tag = m[as]
   return (
     <Tag
@@ -38,7 +42,7 @@ export const Reveal = forwardRef(function Reveal({ as = 'div', amount = 0.12, va
       data-reveal=""
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount }}
+      viewport={{ once: true, amount, margin: REVEAL_MARGIN }}
       variants={variants}
       {...rest}
     >

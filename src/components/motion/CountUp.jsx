@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { EASE } from './Reveal.jsx'
 
 const NUMBER = /^([^\d]*)(\d+(?:\.\d+)?)(.*)$/
 
@@ -8,8 +9,6 @@ function parse(value) {
   const [, prefix, num, suffix] = match
   return { prefix, num: Number(num), decimals: (num.split('.')[1] ?? '').length, suffix }
 }
-
-const easeOut = (t) => 1 - (1 - t) ** 4
 
 // Counts a metric up from `from` the first time it scrolls into view.
 // The HTML (and screen readers) always get the final value; the counting
@@ -31,29 +30,36 @@ export default function CountUp({ value, from = 0, delay = 0, duration = 1.4 }) 
     const format = (n) => n.toFixed(v.decimals)
     el.textContent = format(start)
 
-    let raf = 0
-    let timer = 0
+    let controls = null
+    let alive = true
     const io = new IntersectionObserver(
-      ([entry]) => {
+      async ([entry]) => {
         if (!entry.isIntersecting) return
         io.disconnect()
-        timer = setTimeout(() => {
-          const t0 = performance.now()
-          const step = (now) => {
-            const t = Math.min((now - t0) / (duration * 1000), 1)
-            el.textContent = t < 1 ? format(start + (v.num - start) * easeOut(t)) : final
-            if (t < 1) raf = requestAnimationFrame(step)
-          }
-          raf = requestAnimationFrame(step)
-        }, delay * 1000)
+        // Framer Motion drives the timing, so the value only ever moves
+        // between `start` and the final number (never below or past it).
+        // Loaded on demand to keep it out of the entry bundle.
+        const { animate } = await import('framer-motion/dom')
+        if (!alive) return
+        controls = animate(start, v.num, {
+          duration,
+          delay,
+          ease: EASE,
+          onUpdate: (n) => {
+            el.textContent = format(n)
+          },
+          onComplete: () => {
+            el.textContent = final
+          },
+        })
       },
       { threshold: 0.8 },
     )
     io.observe(el)
     return () => {
+      alive = false
       io.disconnect()
-      clearTimeout(timer)
-      cancelAnimationFrame(raf)
+      controls?.stop()
       el.textContent = final
     }
   }, [value, from, delay, duration]) // v is derived from value
