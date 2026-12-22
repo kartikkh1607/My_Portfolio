@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { flagship, projects } from '../data/portfolio.js'
-import { useMagnetic, useTilt } from '../motion/hooks.js'
+import { useHydrated, useMagnetic, useTilt } from '../motion/hooks.js'
 import CountUp from './motion/CountUp.jsx'
 import { card, Reveal, RevealItem } from './motion/Reveal.jsx'
 
@@ -66,6 +66,7 @@ function Beam({ active }) {
 function Card({ p, tilt = 3, beam = false, className = '', panelClass = '', children }) {
   const ref = useTilt(tilt)
   const [inView, setInView] = useState(false)
+  const hydrated = useHydrated()
 
   useEffect(() => {
     const el = ref.current
@@ -87,7 +88,7 @@ function Card({ p, tilt = 3, beam = false, className = '', panelClass = '', chil
         amount={0.06}
         className={`panel glow-hover ${panelClass}`}
       >
-        {beam && <Beam active={inView} />}
+        {beam && hydrated && <Beam active={inView} />}
         {children}
       </Reveal>
     </div>

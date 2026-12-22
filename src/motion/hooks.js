@@ -1,4 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+
+// False in the prerendered HTML and while hydrating, true right after. Gates
+// React.lazy pieces, which renderToString can't wait for (React error #419).
+const noSubscribe = () => () => {}
+export const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false)
 
 // Hover effects for mouse/trackpad users who allow motion.
 const canHover = () =>

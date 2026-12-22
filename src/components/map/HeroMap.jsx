@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncEx
 import data from '../../data/embedding-map.json'
 import { flagship, projects } from '../../data/portfolio.js'
 import { scene, subscribeStatus } from '../../motion/bridge.js'
+import { useHydrated } from '../../motion/hooks.js'
 import { docBox } from '../../motion/layout.js'
 import { requestTick } from '../../motion/ticker.js'
 import { svgScreen } from './layout.js'
@@ -71,6 +72,7 @@ export default function HeroMap() {
   const [grabbing, setGrabbing] = useState(false)
   const [canDrag, setCanDrag] = useState(false)
   const [searching, setSearching] = useState(false)
+  const hydrated = useHydrated()
 
   const chip = chips.find((c) => c.label === active) ?? null
   const order = chip ? chip.top : ALL
@@ -235,9 +237,11 @@ export default function HeroMap() {
       <div role="group" aria-label="Ask the map" className="js-only flex flex-wrap items-center gap-2">
         <span className="mr-1 inline-flex items-center gap-2 text-sm text-muted" aria-hidden="true">
           <span className="inline-block h-5 w-5 shrink-0">
-            <Suspense fallback={null}>
-              <ThinkingOrb state={orbState} size={20} theme="dark" aria-hidden="true" />
-            </Suspense>
+            {hydrated && (
+              <Suspense fallback={null}>
+                <ThinkingOrb state={orbState} size={20} theme="dark" aria-hidden="true" />
+              </Suspense>
+            )}
           </span>
           Ask the map:
         </span>
